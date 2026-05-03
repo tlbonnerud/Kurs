@@ -14,7 +14,6 @@
 		<div class="links">
 			<a href="/">Hjem</a>
 			<a href="/oppgaver">Oppgaver</a>
-			<a href="/eksterne">Eksterne</a>
 		</div>
 	</div>
 </nav>

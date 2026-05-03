@@ -1,94 +1,102 @@
 <script>
-	import { hentInnlegg } from '$lib/api.js';
+	import FilmKort from '$lib/FilmKort.svelte';
 
-	let innlegg = $state([]);
-	let laster = $state(true);
-	let feil = $state(null);
-
-	$effect(() => {
-		hentInnlegg()
-			.then((data) => { innlegg = data; laster = false; })
-			.catch((err) => { feil = err.message; laster = false; });
-	});
+	let filmer = [
+		{ tittel: 'Interstellar', år: 2014, regissør: 'Christopher Nolan' },
+		{ tittel: 'Parasite', år: 2019, regissør: 'Bong Joon-ho' },
+		{ tittel: 'Spirited Away', år: 2001, regissør: 'Hayao Miyazaki' },
+	];
 </script>
 
 <main>
 	<a href="/oppgaver" class="back">← Tilbake til oppgaver</a>
 
 	<header>
-		<span class="badge hard">Avansert</span>
-		<h1>Oppgave 3 — API-kall via <code>$lib</code></h1>
-		<p class="subtitle">Hent data fra et eksternt API ved hjelp av en hjelpefunksjon i <code>src/lib</code>, og vis resultatet på siden.</p>
+		<span class="badge medium">Middels</span>
+		<h1>Oppgave 3 — Lage og bruke komponenter</h1>
+		<p class="subtitle">Pakk gjenbrukbar UI inn i en egen <code>.svelte</code>-fil og bruk den så mange ganger du vil — med ulike data hver gang.</p>
 	</header>
 
 	<section>
 		<h2>Bakgrunn</h2>
-		<p><code>src/lib/</code>-mappen er et spesielt sted i SvelteKit der du lagrer delt kode som kan importeres overalt i appen med <code>$lib</code>-aliaset. Det er god praksis å legge API-kall her istedenfor direkte i siden.</p>
+		<p>En <strong>komponent</strong> i Svelte er bare en <code>.svelte</code>-fil med markup, stil og logikk. Du importerer den i andre filer og slipper å gjenta den samme HTML-en.</p>
+		<p>Komponenter mottar data via <strong>props</strong> — du eksponerer dem med <code>$props()</code>, og forelderen sender dem inn som attributter.</p>
+	</section>
 
-		<div class="example-box">
-			<p class="example-label">src/lib/api.js</p>
-			<pre><code>export async function hentInnlegg() &#123;
-  const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=5');
-  if (!res.ok) throw new Error('Klarte ikke hente innlegg');
-  return res.json();
-&#125;</code></pre>
-		</div>
-
-		<p>Deretter importerer du og kaller funksjonen i siden din:</p>
+	<section>
+		<h2>Lag komponenten</h2>
+		<p>Opprett filen <code>src/lib/FilmKort.svelte</code> med dette innholdet:</p>
 		<pre><code>&lt;script&gt;
-  import &#123; hentInnlegg &#125; from '$lib/api.js';
-
-  let innlegg = $state([]);
-
-  $effect(() =&gt; &#123;
-    hentInnlegg().then((data) =&gt; &#123; innlegg = data; &#125;);
-  &#125;);
+  let &#123; film &#125; = $props();
 &lt;/script&gt;
 
-&#123;#each innlegg as post&#125;
-  &lt;h3&gt;&#123;post.title&#125;&lt;/h3&gt;
-&#123;/each&#125;</code></pre>
+&lt;article class="filmkort"&gt;
+  &lt;h3&gt;&#123;film.tittel&#125;&lt;/h3&gt;
+  &lt;p class="meta"&gt;&#123;film.regissør&#125; • &#123;film.år&#125;&lt;/p&gt;
+&lt;/article&gt;
 
-		<p><code>$state()</code> er Svelte 5 sin måte å lage reaktive variabler på. <code>$effect()</code> kjøres automatisk når komponenten lastes.</p>
+&lt;style&gt;
+  .filmkort &#123;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 0.875rem 1rem;
+  &#125;
+  h3 &#123;
+    color: #111827;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+  &#125;
+  .meta &#123; color: #6b7280; font-size: 0.8rem; margin: 0; &#125;
+&lt;/style&gt;</code></pre>
+	</section>
+
+	<section>
+		<h2>Ta i bruk</h2>
+		<p>I <code>src/routes/+page.svelte</code> (eller en annen rute), importer komponenten og bruk <code>{'{#each}'}</code> fra forrige oppgave til å rendre én <code>FilmKort</code> per film:</p>
+		<pre><code>&lt;script&gt;
+  import FilmKort from '$lib/FilmKort.svelte';
+
+  let filmer = [
+    &#123; tittel: 'Interstellar', år: 2014, regissør: 'Christopher Nolan' &#125;,
+    &#123; tittel: 'Parasite', år: 2019, regissør: 'Bong Joon-ho' &#125;,
+    &#123; tittel: 'Spirited Away', år: 2001, regissør: 'Hayao Miyazaki' &#125;,
+  ];
+&lt;/script&gt;
+
+&#123;#each filmer as film&#125;
+  &lt;FilmKort &#123;film&#125; /&gt;
+&#123;/each&#125;</code></pre>
 	</section>
 
 	<section>
 		<h2>Live eksempel</h2>
-		<p>Innlegg hentet fra <code>jsonplaceholder.typicode.com</code>:</p>
-
-		{#if laster}
-			<p class="status">Henter data...</p>
-		{:else if feil}
-			<p class="status error">Feil: {feil}</p>
-		{:else}
-			<div class="post-list">
-				{#each innlegg as post}
-					<div class="post-card">
-						<span class="post-id">#{post.id}</span>
-						<h3>{post.title}</h3>
-						<p>{post.body}</p>
-					</div>
-				{/each}
-			</div>
-		{/if}
+		<p>Koden ovenfor produserer dette:</p>
+		<div class="film-list">
+			{#each filmer as film}
+				<FilmKort {film} />
+			{/each}
+		</div>
 	</section>
 
 	<section>
 		<h2>Oppgaven</h2>
 		<ol>
-			<li>Se gjennom <code>src/lib/api.js</code> — der finner du allerede to funksjoner.</li>
-			<li>Importer og bruk <code>hentBrukere()</code> istedenfor <code>hentInnlegg()</code>.</li>
-			<li>Vis navn og e-post for hver bruker i en liste.</li>
-			<li><strong>Bonus:</strong> Legg til en lasteindikator og feilhåndtering med <code>{'{#if}'}</code> / <code>{'{:else if}'}</code>.</li>
+			<li>Lag <code>src/lib/FilmKort.svelte</code> som vist over og bruk den i en av sidene dine.</li>
+			<li>Lag deretter en til komponent for et annet tema — f.eks. <code>BykKort</code> eller <code>ArtistKort</code> — med dine egne props.</li>
+			<li>Bruk den nye komponenten sammen med <code>{'{#each}'}</code> for å rendre flere kort på rad.</li>
+			<li><strong>Bonus:</strong> Legg til en <code>farge</code>-prop som bestemmer bakgrunnsfarge på kortet — sett den med <code>style="background: &#123;farge&#125;"</code> inne i komponenten.</li>
 		</ol>
 	</section>
 
 	<section>
 		<h2>Tips</h2>
 		<ul>
-			<li>Du kan også gjøre API-kallet direkte i <code>&lt;script&gt;</code> uten lib, men lib gir bedre struktur og gjenbruk.</li>
-			<li>For server-side henting kan du bruke <code>+page.server.js</code> med en <code>load</code>-funksjon — da kjøres kallet på serveren.</li>
-			<li>Bruk nettleserens DevTools → Network for å se selve API-kallet.</li>
+			<li><code>$lib</code> er et alias for <code>src/lib/</code>. Importer slik: <code>import X from '$lib/X.svelte';</code>.</li>
+			<li>Komponentnavn må starte med <strong>stor bokstav</strong> (<code>FilmKort</code>, ikke <code>filmKort</code>) — ellers tror Svelte at det er et HTML-element.</li>
+			<li>CSS i en komponent er <strong>scoped</strong> som standard — stilene lekker ikke ut til andre komponenter.</li>
+			<li>Når en prop heter det samme som variabelen kan du forkorte: <code>&lt;FilmKort &#123;film&#125; /&gt;</code> i stedet for <code>&lt;FilmKort film=&#123;film&#125; /&gt;</code>.</li>
 		</ul>
 	</section>
 </main>
@@ -104,35 +112,9 @@
 		margin: 0.5rem 0;
 	}
 
-	.status { color: var(--text-tertiary); font-style: italic; }
-	.status.error { color: #e04545; }
-
-	.post-list { display: flex; flex-direction: column; gap: 0.75rem; }
-
-	.post-card {
-		background: var(--bg-elevated);
-		border: 1px solid var(--border);
-		border-radius: 8px;
-		padding: 1rem 1.25rem;
-	}
-
-	.post-id {
-		font-size: 0.75rem;
-		color: #e04545;
-		font-weight: 600;
-		font-family: 'Fira Code', ui-monospace, monospace;
-	}
-
-	.post-card h3 {
-		font-size: 0.975rem;
-		color: var(--text-primary);
-		margin: 0.25rem 0 0.4rem;
-		text-transform: capitalize;
-	}
-
-	.post-card p {
-		color: var(--text-secondary-muted);
-		font-size: 0.875rem;
-		margin: 0;
+	.film-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
 	}
 </style>

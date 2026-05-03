@@ -1,7 +1,8 @@
+// Yr / Meteorologisk institutt — locationforecast/compact
+// Dokumentasjon: https://developer.yr.no/doc/GettingStarted/
 const SYMBOL_MAP = {
 	clearsky_day: { tekst: 'Klarvær', emoji: '☀️' },
 	clearsky_night: { tekst: 'Klart', emoji: '🌙' },
-	clearsky_polartwilight: { tekst: 'Klart', emoji: '🌌' },
 	fair_day: { tekst: 'Lettskyet', emoji: '🌤️' },
 	fair_night: { tekst: 'Lettskyet', emoji: '🌤️' },
 	partlycloudy_day: { tekst: 'Delvis skyet', emoji: '⛅' },
@@ -15,12 +16,10 @@ const SYMBOL_MAP = {
 	snow: { tekst: 'Snø', emoji: '❄️' },
 	heavysnow: { tekst: 'Kraftig snø', emoji: '❄️' },
 	sleet: { tekst: 'Sludd', emoji: '🌨️' },
-	thunder: { tekst: 'Torden', emoji: '⛈️' },
+	thunder: { tekst: 'Torden', emoji: '⛈️' }
 };
 
 export async function load({ fetch }) {
-	// Yr / Meteorologisk institutt — locationforecast/compact
-	// Dokumentasjon: https://developer.yr.no/doc/GettingStarted/
 	// Oslo: lat=59.9139, lon=10.7522
 	const url =
 		'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=59.9139&lon=10.7522';
@@ -45,10 +44,6 @@ export async function load({ fetch }) {
 		temperatur: detaljer.air_temperature,
 		vind: detaljer.wind_speed,
 		fuktighet: detaljer.relative_humidity,
-		symbol,
-		tid: nu.time
+		symbol
 	};
 }
-
-
-
