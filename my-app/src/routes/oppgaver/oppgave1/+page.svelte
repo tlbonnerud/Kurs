@@ -30,7 +30,7 @@
 		<ol>
 			<li>Opprett <code>src/routes/om/+page.svelte</code> med litt tekst om deg selv.</li>
 			<li>Opprett <code>src/routes/kontakt/+page.svelte</code> med kontaktinformasjon.</li>
-			<li>Rediger <code>src/routes/+layout.svelte</code> og legg til en nav med lenker til alle tre sidene.</li>
+			<li>Rediger <code>src/routes/+layout.svelte</code> og legg til en nav med lenker til alle tre sidene. Gjerne design en litt fin topbar</li>
 		</ol>
 	</section>
 

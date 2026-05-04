@@ -21,11 +21,15 @@
 				</div>
 				<div class="step-content">
 					<h3>Installer Node.js</h3>
-					<p>Siden du har Homebrew installert er dette enkelt. Kjør i terminalen:</p>
+					<p>Sjekk først om du allerede har Homebrew ved å kjøre i terminalen:</p>
+					<CodeBlock code="brew --version" />
+					<p>Får du et versjonsnummer er du klar — hopp til neste kommando. Får du <code>command not found</code>, installer Homebrew først:</p>
+					<CodeBlock code={`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`} />
+					<p>Installer så Node.js:</p>
 					<CodeBlock code="brew install node" />
 					<p>Verifiser at det fungerte:</p>
 					<CodeBlock code={`node -v\nnpm -v`} />
-					<p class="tip">Har du ikke Homebrew? Installer det først fra <a href="https://brew.sh" target="_blank">brew.sh</a>, eller last ned Node.js manuelt fra <a href="https://nodejs.org" target="_blank">nodejs.org</a>.</p>
+					<p class="tip">Foretrekker du å laste ned Node.js manuelt? Hent det fra <a href="https://nodejs.org" target="_blank">nodejs.org</a>.</p>
 				</div>
 			</div>
 
@@ -47,6 +51,7 @@
 				</div>
 				<div class="step-content">
 					<h3>Opprett et SvelteKit-prosjekt</h3>
+					<p>Om dere ikke er erfarene med ting som tailwind, ikke last ned masse "extentions"</p>
 					<p>Bytt ut <code>my-app</code> med ditt eget navn:</p>
 					<CodeBlock code="npx sv create my-app" />
 				</div>
